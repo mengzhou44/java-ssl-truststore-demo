@@ -37,16 +37,18 @@ curl http://localhost:8080/check   # shows 200 success
 ```
 
 - `GET /check` — calls the target with a plain `HttpClient.newHttpClient()`
-  (default `SSLContext`, no custom trust manager code). It succeeds because
-  `SslTruststoreDemoApplication.main()` extracts `truststore.p12` to a temp
-  file and sets `javax.net.ssl.trustStore` / `javax.net.ssl.trustStorePassword`
-  before Spring starts, so the JVM's default trust store already has the
-  self-signed cert imported by the time the handler runs.
+  (default `SSLContext`, no custom trust manager code, no code in
+  `SslTruststoreDemoApplication` either). It succeeds because
+  `.mvn/maven.config` passes `-Djavax.net.ssl.trustStore` /
+  `-Djavax.net.ssl.trustStorePassword` as JVM args to the forked process that
+  `mvn spring-boot:run` starts, so the JVM's default trust store already has
+  the self-signed cert imported by the time the handler runs.
 
 ## Package layout
 
 ```
-com.example.ssltruststoredemo.SslTruststoreDemoApplication — Boot entry point; imports truststore.p12 as the JVM default trust store before startup
+.mvn/maven.config — registers truststore.p12 as the JVM default trust store for the spring-boot:run process
+com.example.ssltruststoredemo.SslTruststoreDemoApplication — plain Boot entry point, no cert-related code
 com.example.ssltruststoredemo.controller.TrustDemoController — single handler, plain java.net.http.HttpClient
 ```
 
